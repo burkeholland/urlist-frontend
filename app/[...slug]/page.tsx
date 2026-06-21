@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { unstable_noStore as noStore } from 'next/cache';
 import type { ListWithLinks } from '@/lib/types';
 import { PublicListClient } from './client';
 
 // Force dynamic rendering (no caching)
 export const dynamic = 'force-dynamic';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+if (!API_URL) {
+  throw new Error('NEXT_PUBLIC_API_URL environment variable is required for server-side API calls.');
+}
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -15,8 +17,6 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  noStore();
-
   const { slug: slugSegments } = await params;
   const slug = slugSegments.join('/');
 
@@ -46,8 +46,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function PublicListPage({ params, searchParams }: PageProps) {
-  noStore();
-
   const { slug: slugSegments } = await params;
   const slug = slugSegments.join('/');
   const search = await searchParams;

@@ -17,7 +17,7 @@ import { nanoid } from 'nanoid';
 function ComposeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Auth is handled via httpOnly cookies automatically
+  // Auth is handled via Bearer token in apiFetch
   const {
     slug,
     setSlug,

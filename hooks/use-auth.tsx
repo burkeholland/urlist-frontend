@@ -23,35 +23,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Capture token from URL after OAuth callback redirect
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    if (token) {
-      setAuthToken(token);
-      // Remove token from URL without reload
-      const url = new URL(window.location.href);
-      url.searchParams.delete('token');
-      window.history.replaceState({}, '', url.pathname + url.search);
-    }
-  }, []);
-
+  // On mount: exchange OAuth code if present, then fetch current user
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
 
-    apiFetch('/api/auth/me', { signal: controller.signal })
-      .then((res) => res.json())
-      .then((data) => {
-        setUser(data.user || null);
-      })
-      .catch(() => {
+    async function init() {
+      // Check for one-time exchange code from OAuth redirect
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (code) {
+        // Strip code from URL immediately
+        const url = new URL(window.location.href);
+        url.searchParams.delete('code');
+        window.history.replaceState({}, '', url.pathname + url.search);
+
+        try {
+          const res = await apiFetch('/api/auth/exchange', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.token) setAuthToken(data.token);
+          }
+        } catch {
+          // Exchange failed — continue without auth
+        }
+      }
+
+      // Fetch current user
+      try {
+        const res = await apiFetch('/api/auth/me', { signal: controller.signal });
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user || null);
+        } else {
+          setUser(null);
+        }
+      } catch {
         setUser(null);
-      })
-      .finally(() => {
+      } finally {
         clearTimeout(timeout);
         setLoading(false);
-      });
+      }
+    }
+
+    void init();
 
     return () => {
       clearTimeout(timeout);
