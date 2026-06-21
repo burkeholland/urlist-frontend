@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { LinkCard } from '@/components/link-card';
 import { NavHeader } from '@/components/nav-header';
 import type { ListWithLinks, TrackEventPayload } from '@/lib/types';
+import { getApiUrl } from '@/lib/api';
 
 const QRCodeSVG = dynamic(
   () => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
@@ -18,7 +19,7 @@ interface PublicListClientProps {
 }
 
 function trackEvent(listId: string, payload: TrackEventPayload) {
-  fetch(`/api/lists/${listId}/analytics/events`, {
+  fetch(getApiUrl(`/api/lists/${listId}/analytics/events`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

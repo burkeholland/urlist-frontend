@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { NavHeader } from '@/components/nav-header';
 import { useAuth } from '@/hooks/use-auth';
+import { apiFetch } from '@/lib/api';
 import type { GlobalAnalytics } from '@/lib/types';
 
 export default function AnalyticsPage() {
@@ -28,7 +29,7 @@ export default function AnalyticsPage() {
       setError(null);
       try {
         const from = Date.now() - range * 24 * 60 * 60 * 1000;
-        const res = await fetch(`/api/analytics?from=${from}`, { credentials: 'include' });
+        const res = await apiFetch(`/api/analytics?from=${from}`);
         if (!res.ok) {
           const body = await res.json();
           setError(body.error?.message || 'Failed to load analytics.');

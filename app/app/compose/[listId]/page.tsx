@@ -8,6 +8,7 @@ import { SortableLinkList } from '@/components/sortable-link-list';
 import { useDraft } from '@/hooks/use-draft';
 import { useAuth } from '@/hooks/use-auth';
 import type { DraftLink, ListWithLinks } from '@/lib/types';
+import { apiFetch } from '@/lib/api';
 import { nanoid } from 'nanoid';
 
 interface EditPageProps {
@@ -36,7 +37,7 @@ export default function EditComposePage({ params }: EditPageProps) {
   useEffect(() => {
     async function fetchList() {
       try {
-        const res = await fetch(`/api/lists/${listId}`);
+        const res = await apiFetch(`/api/lists/${listId}`);
         if (!res.ok) {
           setError('List not found.');
           return;
@@ -88,7 +89,7 @@ export default function EditComposePage({ params }: EditPageProps) {
       };
       addLink(newLink);
 
-      fetch('/api/og', {
+      apiFetch('/api/og', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
@@ -125,9 +126,8 @@ export default function EditComposePage({ params }: EditPageProps) {
         return;
       }
 
-      const res = await fetch(`/api/lists/${listId}`, {
+      const res = await apiFetch(`/api/lists/${listId}`, {
         method: 'PATCH',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },

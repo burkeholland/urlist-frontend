@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { NavHeader } from '@/components/nav-header';
 import { useAuth } from '@/hooks/use-auth';
+import { apiFetch } from '@/lib/api';
 import type { ListAnalytics } from '@/lib/types';
 
 export default function AnalyticsPage() {
@@ -29,9 +30,8 @@ export default function AnalyticsPage() {
       setError(null);
       try {
         const from = Date.now() - range * 24 * 60 * 60 * 1000;
-        const res = await fetch(
+        const res = await apiFetch(
           `/api/lists/${params.listId}/analytics?from=${from}`,
-          { credentials: 'include' },
         );
         if (!res.ok) {
           const body = await res.json();

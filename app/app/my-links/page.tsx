@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { NavHeader } from '@/components/nav-header';
 import { ConfirmModal } from '@/components/confirm-modal';
 import { useAuth } from '@/hooks/use-auth';
+import { apiFetch } from '@/lib/api';
 import type { ListWithLinks, ListAnalyticsSummary } from '@/lib/types';
 
 type ListWithStats = ListWithLinks & {
@@ -29,7 +30,7 @@ export default function MyLinksPage() {
     async function fetchLists() {
       if (!user) return;
       try {
-        const res = await fetch('/api/lists?includeStats=true', { credentials: 'include' });
+        const res = await apiFetch('/api/lists?includeStats=true');
         if (!res.ok) {
           setLists([]);
           return;
@@ -59,9 +60,8 @@ export default function MyLinksPage() {
     setPendingDelete(null);
     setDeletingId(list.listId);
     try {
-      const res = await fetch(`/api/lists/${list.listId}`, {
+      const res = await apiFetch(`/api/lists/${list.listId}`, {
         method: 'DELETE',
-        credentials: 'include',
       });
 
       if (res.ok) {

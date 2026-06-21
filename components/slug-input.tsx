@@ -4,6 +4,7 @@ import { useId, useState, useEffect, useMemo } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { validateSlugFormat } from '@/lib/slug';
 import type { SlugValidationStatus } from '@/lib/types';
+import { apiFetch } from '@/lib/api';
 
 interface SlugInputProps {
   value: string;
@@ -52,7 +53,7 @@ export function SlugInput({ value, onChange, disabled }: SlugInputProps) {
     if (!check.valid) return;
 
     const controller = new AbortController();
-    fetch(`/api/slugs/${encodeURIComponent(debouncedSlug)}`, { signal: controller.signal })
+    apiFetch(`/api/slugs/${encodeURIComponent(debouncedSlug)}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data: { available?: boolean }) => {
         setApiState({ type: 'result', available: !!data.available, slug: debouncedSlug });

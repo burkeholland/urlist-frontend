@@ -11,6 +11,7 @@ import { useDraft } from '@/hooks/use-draft';
 import { useDebounce } from '@/hooks/use-debounce';
 import { validateSlugFormat } from '@/lib/slug';
 import type { DraftLink, SlugValidationStatus } from '@/lib/types';
+import { apiFetch } from '@/lib/api';
 import { nanoid } from 'nanoid';
 
 function ComposeContent() {
@@ -57,7 +58,7 @@ function ComposeContent() {
     if (!formatCheck.valid) return;
 
     const controller = new AbortController();
-    fetch(`/api/slugs/${encodeURIComponent(debouncedSlug)}`, { signal: controller.signal })
+    apiFetch(`/api/slugs/${encodeURIComponent(debouncedSlug)}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
         setSlugApiResult({ available: !!data.available, slug: debouncedSlug });
@@ -83,7 +84,7 @@ function ComposeContent() {
       };
       addLink(newLink);
 
-      fetch('/api/og', {
+      apiFetch('/api/og', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
@@ -125,12 +126,9 @@ function ComposeContent() {
     setPublishing(true);
     setError(null);
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-
-      const res = await fetch('/api/lists', {
+      const res = await apiFetch('/api/lists', {
         method: 'POST',
-        headers,
-        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug: slug || undefined,
           description,
